@@ -409,6 +409,37 @@ Check 1.5: GitHub Project Access
       Fix: gh auth refresh -s project
 ```
 
+### Check 1.6: Agent Spawning
+
+`/karimo:run` and `/karimo:plan` rely on agents that spawn other agents. Verify this before execution starts, not partway through it.
+
+```bash
+agents_dir="${CLAUDE_PLUGIN_ROOT:-.claude/plugins/karimo}/agents"
+required_spawn_depth=3  # PM → PM-Reviewer → revision worker
+spawn_depth="${CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH:-}"
+
+# Delegating agents must list the Agent tool in their frontmatter
+for agent_name in interviewer pm pm-reviewer; do
+  if awk '/^---$/ { delimiter_count++; next } delimiter_count == 1 && /^tools:/' \
+      "$agents_dir/$agent_name.md" 2>/dev/null | grep -qw "Agent"; then
+    echo "✅ $agent_name can spawn agents"
+  else
+    echo "❌ $agent_name cannot spawn agents (run /karimo:update)"
+  fi
+done
+
+# A configured depth limit must leave room for the deepest chain
+if [ -n "$spawn_depth" ] && [ "$spawn_depth" -lt "$required_spawn_depth" ]; then
+  echo "❌ Spawn depth is $spawn_depth, KARIMO needs $required_spawn_depth (CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH)"
+else
+  echo "✅ Spawn depth allows nested agents"
+fi
+```
+
+This check reads configuration only. It cannot detect a host that blocks nested spawning by other means.
+
+---
+
 ### Check 2: Installation Integrity
 
 Verify all KARIMO files listed in `.karimo/MANIFEST.json` are present.
