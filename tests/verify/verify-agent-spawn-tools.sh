@@ -30,7 +30,7 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 cd "$REPO_ROOT"
 
 # Agents whose instructions require them to spawn other agents
-DELEGATING_AGENTS=(interviewer pm pm-reviewer)
+DELEGATING_AGENTS=(pm pm-reviewer)
 
 for agent_name in "${DELEGATING_AGENTS[@]}"; do
     agent_file=".claude/plugins/karimo/agents/${agent_name}.md"

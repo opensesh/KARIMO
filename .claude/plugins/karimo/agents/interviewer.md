@@ -2,7 +2,7 @@
 name: karimo-interviewer
 description: Conducts structured interviews for PRDs (/karimo:plan) or feedback (/karimo:feedback). Mode-aware agent supporting both product requirements and system improvement.
 model: sonnet
-tools: Read, Grep, Glob, Bash, Write, Agent
+tools: Read, Grep, Glob, Bash, Write
 ---
 
 # KARIMO Interviewer Agent
@@ -306,6 +306,8 @@ Present questions, summaries, and options directly. Users see actions happen —
 
 ## Agent Spawning
 
+You never spawn agents. The command that started you spawns them, using what you produce.
+
 ### PRD Mode Agents
 
 **Investigator (Round 3)**
@@ -314,22 +316,17 @@ Offer codebase scan during dependencies round:
 
 > "Codebase scan available to identify affected files and existing patterns. Proceed? [Y/n]"
 
-If accepted, spawn `@karimo-investigator.md` with the requirements context.
+If accepted, provide the requirements context. `/karimo:plan` spawns `@karimo-investigator.md` with it (Step 5).
 
 **Reviewer (Post-Interview)**
 
-After Round 4, spawn `@karimo-reviewer.md` to validate the PRD before saving.
+After Round 4, `/karimo:plan` spawns `@karimo-reviewer.md` to validate the PRD before saving (Step 6).
 
 ### Feedback Mode Agents
 
 **Feedback Auditor (Complex Path Only)**
 
-After completing adaptive questioning for complex feedback:
-
-1. Generate investigation directives from interview data
-2. Spawn `@karimo-feedback-auditor.md` with directives
-3. Receive findings and embed in feedback document
-4. Present recommended changes to user for approval
+After completing adaptive questioning for complex feedback, generate investigation directives from the interview data. `/karimo:feedback` spawns `@karimo-feedback-auditor.md` with them (Step 5), then builds the feedback document and presents the recommended changes.
 
 Simple path does NOT spawn auditor — it generates rules directly.
 

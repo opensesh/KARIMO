@@ -411,7 +411,7 @@ Check 1.5: GitHub Project Access
 
 ### Check 1.6: Agent Spawning
 
-`/karimo:run` and `/karimo:plan` rely on agents that spawn other agents. Verify this before execution starts, not partway through it.
+`/karimo:run` relies on agents that spawn other agents. Verify this before execution starts, not partway through it.
 
 ```bash
 # On plugin installs, Claude Code replaces the plugin-root variable below with the
@@ -431,7 +431,7 @@ version_at_least() {
 }
 
 # Delegating agents must list the Agent tool in their frontmatter
-for agent_name in interviewer pm pm-reviewer; do
+for agent_name in pm pm-reviewer; do
   agent_file="$agents_dir/$agent_name.md"
   if [ ! -f "$agent_file" ]; then
     echo "⚠️  $agent_name: agent file not found at $agent_file"

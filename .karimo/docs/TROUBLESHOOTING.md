@@ -295,11 +295,10 @@ Comprehensive solutions for common KARIMO issues across installation, configurat
 
 **Symptoms:**
 - `/karimo:run` stops at the first task with `No such tool available`
-- `/karimo:plan` skips the codebase scan or PRD review
 - An agent reports that it has no tool for spawning agents
 
 **Causes:**
-- The installed `interviewer.md`, `pm.md` or `pm-reviewer.md` does not list `Agent` in its `tools:` frontmatter
+- The installed `pm.md` or `pm-reviewer.md` does not list `Agent` in its `tools:` frontmatter
 - Claude Code is older than 2.1.172, which added nested agents, or is 2.1.217 or 2.1.218, which turned them off by default
 - Nested subagent spawning is limited by `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`. KARIMO needs three levels: PM, PM-Reviewer, revision worker
 
