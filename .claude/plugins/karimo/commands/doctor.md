@@ -425,6 +425,11 @@ agents_dir="$plugin_root/agents"
 required_spawn_depth=3  # PM → PM-Reviewer → revision worker
 spawn_depth="${CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH:-}"
 
+# Succeeds when version $1 is at least version $2
+version_at_least() {
+  [ "$(printf '%s\n%s\n' "$1" "$2" | sort -t. -k1,1n -k2,2n -k3,3n | head -1)" = "$2" ]
+}
+
 # Delegating agents must list the Agent tool in their frontmatter
 for agent_name in interviewer pm pm-reviewer; do
   agent_file="$agents_dir/$agent_name.md"
@@ -438,15 +443,36 @@ for agent_name in interviewer pm pm-reviewer; do
   fi
 done
 
-# A configured depth limit must leave room for the deepest chain
-if [ -n "$spawn_depth" ] && [ "$spawn_depth" -lt "$required_spawn_depth" ]; then
-  echo "❌ Spawn depth is $spawn_depth, KARIMO needs $required_spawn_depth (CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH)"
+# Nested agents arrived in Claude Code 2.1.172, were off by default in 2.1.217 and 2.1.218,
+# and have been on (depth 3) since 2.1.219
+claude_version=$(claude --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)
+if [ -z "$claude_version" ]; then
+  echo "⚠️  Could not read the Claude Code version (nested agents need 2.1.219+)"
+elif ! version_at_least "$claude_version" "2.1.172"; then
+  echo "❌ Claude Code $claude_version cannot nest agents (update to 2.1.219+)"
+elif version_at_least "$claude_version" "2.1.217" && ! version_at_least "$claude_version" "2.1.219" \
+    && [ -z "$spawn_depth" ]; then
+  echo "❌ Claude Code $claude_version turns nesting off by default (update to 2.1.219+, or set CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=$required_spawn_depth)"
 else
-  echo "✅ Spawn depth allows nested agents"
+  echo "✅ Claude Code $claude_version (nested agents supported)"
 fi
+
+# A configured depth limit must leave room for the deepest chain
+case "$spawn_depth" in
+  "")
+    echo "✅ Spawn depth uses the Claude Code default" ;;
+  *[!0-9]*)
+    echo "⚠️  CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH is not a whole number: $spawn_depth" ;;
+  *)
+    if [ "$spawn_depth" -lt "$required_spawn_depth" ]; then
+      echo "❌ Spawn depth is $spawn_depth, KARIMO needs $required_spawn_depth (CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH)"
+    else
+      echo "✅ Spawn depth is $spawn_depth"
+    fi ;;
+esac
 ```
 
-This check reads configuration only. It cannot detect a host that blocks nested spawning by other means.
+This check reads the agent definitions, the Claude Code version and the spawn depth setting. It cannot detect a host that blocks nested spawning by other means.
 
 ---
 
@@ -1208,6 +1234,9 @@ Summary
 | Project access denied | `gh auth refresh -s project` |
 | Missing project scope | `gh auth refresh -s project` |
 | Missing files | Re-run installer |
+| Agent cannot spawn agents | `/karimo:update` |
+| Claude Code too old for nested agents | Update Claude Code to 2.1.219+ |
+| Spawn depth below 3 | Raise `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` to 3, or remove it |
 | PRD creation | `/karimo:plan` |
 | Stale running tasks | Re-run `/karimo:run --prd {slug}` |
 | Orphaned worktrees | `git worktree remove <path>` |
