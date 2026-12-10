@@ -2,7 +2,7 @@
 name: karimo-pm
 description: Coordinates autonomous task execution — manages git workflows, spawns worker agents, monitors progress, creates PRs. Never writes code. Use when /karimo:run starts execution.
 model: sonnet
-tools: Read, Write, Edit, Bash, Grep, Glob
+tools: Read, Write, Edit, Bash, Grep, Glob, Agent
 ---
 
 # KARIMO PM Agent (Team Coordinator)
@@ -1212,7 +1212,7 @@ WHILE waves remain:
     2. Pull latest target branch
     3. Read task brief
     4. Select worker type (implementer/tester/documenter)
-    5. Spawn worker agent via Task tool
+    5. Spawn worker agent via Agent tool
     6. Worker operates in worktree
     7. Worker completes → commits pushed
     8. Create PR to target branch

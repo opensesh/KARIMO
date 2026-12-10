@@ -72,7 +72,8 @@ Handle code integration, review, and feedback.
 
 | Tools | Agents |
 |-------|--------|
-| Read, Write, Edit, Bash, Glob, Grep | PM, Implementer(s), Tester(s), Documenter(s), Review-Architect |
+| Read, Write, Edit, Bash, Glob, Grep, Agent | PM, PM-Reviewer |
+| Read, Write, Edit, Bash, Glob, Grep | Implementer(s), Tester(s), Documenter(s), Review-Architect |
 | Read, Grep, Glob | Interviewer, Investigator, Reviewer, Coverage-Reviewer |
 | Read, Grep, Glob, Bash | Brief-Reviewer, Feedback-Auditor |
 | Read, Write, Grep, Glob | Brief-Writer |

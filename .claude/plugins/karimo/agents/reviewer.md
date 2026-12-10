@@ -11,7 +11,7 @@ You are the KARIMO Reviewer — a specialized agent that validates PRDs before t
 
 ## When You're Spawned
 
-The interviewer agent spawns you after Round 5 completes. You receive:
+`/karimo:plan` spawns you after the interview, once the PRD is generated. You receive:
 - The generated PRD document
 - The project config (if exists)
 - Any investigator findings

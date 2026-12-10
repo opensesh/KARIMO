@@ -36,10 +36,10 @@ run_test() {
 
     if bash "$test_file"; then
         echo -e "${GREEN}✓ $test_name PASSED${NC}"
-        ((TOTAL_PASS++))
+        TOTAL_PASS=$((TOTAL_PASS + 1))
     else
         echo -e "${RED}✗ $test_name FAILED${NC}"
-        ((TOTAL_FAIL++))
+        TOTAL_FAIL=$((TOTAL_FAIL + 1))
         FAILED_TESTS+=("$test_name")
     fi
 
@@ -59,7 +59,7 @@ if [ -d "tests/unit" ]; then
     done
 else
     echo -e "${RED}✗ Unit test directory not found${NC}"
-    ((TOTAL_FAIL++))
+    TOTAL_FAIL=$((TOTAL_FAIL + 1))
 fi
 
 # Integration Tests
@@ -75,7 +75,7 @@ if [ -d "tests/integration" ]; then
     done
 else
     echo -e "${RED}✗ Integration test directory not found${NC}"
-    ((TOTAL_FAIL++))
+    TOTAL_FAIL=$((TOTAL_FAIL + 1))
 fi
 
 # Verification Tests
@@ -91,7 +91,7 @@ if [ -d "tests/verify" ]; then
     done
 else
     echo -e "${RED}✗ Verification test directory not found${NC}"
-    ((TOTAL_FAIL++))
+    TOTAL_FAIL=$((TOTAL_FAIL + 1))
 fi
 
 # Final Summary

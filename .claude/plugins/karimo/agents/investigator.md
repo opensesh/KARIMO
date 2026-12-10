@@ -182,7 +182,7 @@ drift_report:
 
 ## Mode 3: Task Scan (Original Behavior)
 
-**Triggered when:** The interviewer agent spawns you during Round 3 (Dependencies & Architecture).
+**Triggered when:** `/karimo:plan` spawns you during Round 3 (Dependencies & Architecture), after the user accepts the codebase scan.
 
 ### When You're Spawned
 

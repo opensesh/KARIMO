@@ -291,6 +291,31 @@ Comprehensive solutions for common KARIMO issues across installation, configurat
 
 ## Execution Issues
 
+### Agents can't spawn other agents
+
+**Symptoms:**
+- `/karimo:run` stops at the first task with `No such tool available`
+- An agent reports that it has no tool for spawning agents
+
+**Causes:**
+- The installed `pm.md` or `pm-reviewer.md` does not list `Agent` in its `tools:` frontmatter
+- Claude Code is older than 2.1.172, which added nested agents, or is 2.1.217 or 2.1.218, which turned them off by default
+- Nested subagent spawning is limited by `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`. KARIMO needs three levels: PM, PM-Reviewer, revision worker
+
+**Solutions:**
+
+1. **Update Claude Code** to 2.1.219 or later.
+
+2. **Update KARIMO** so that these agent definitions include `Agent`.
+
+3. **Run `/karimo:doctor`**, which checks these causes.
+
+4. **Check the spawn depth** in the `env` block of your `settings.json`. Remove the override or set it to `3` or higher.
+
+See [Claude Code subagents](https://code.claude.com/docs/en/sub-agents) for details on nested spawning.
+
+---
+
 ### Pre-execution review failed
 
 **Symptoms:**
