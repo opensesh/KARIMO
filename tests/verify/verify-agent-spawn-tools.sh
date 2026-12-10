@@ -35,6 +35,11 @@ DELEGATING_AGENTS=(interviewer pm pm-reviewer)
 for agent_name in "${DELEGATING_AGENTS[@]}"; do
     agent_file=".claude/plugins/karimo/agents/${agent_name}.md"
 
+    if [ ! -f "$agent_file" ]; then
+        fail_test "${agent_name}.md" "Agent file not found at $agent_file"
+        continue
+    fi
+
     # Read the tools line from the frontmatter block only, not from the body
     tools_line=$(awk '/^---$/ { delimiter_count++; next } delimiter_count == 1 && /^tools:/' "$agent_file")
 

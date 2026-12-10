@@ -414,14 +414,24 @@ Check 1.5: GitHub Project Access
 `/karimo:run` and `/karimo:plan` rely on agents that spawn other agents. Verify this before execution starts, not partway through it.
 
 ```bash
-agents_dir="${CLAUDE_PLUGIN_ROOT:-.claude/plugins/karimo}/agents"
+# On plugin installs, Claude Code replaces the plugin-root variable below with the
+# plugin's install path when it loads this command.
+# Script installs (install.sh) keep the agents in the project instead.
+plugin_root="${CLAUDE_PLUGIN_ROOT}"
+if [ -z "$plugin_root" ] || [ ! -d "$plugin_root/agents" ]; then
+  plugin_root=".claude/plugins/karimo"
+fi
+agents_dir="$plugin_root/agents"
 required_spawn_depth=3  # PM → PM-Reviewer → revision worker
 spawn_depth="${CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH:-}"
 
 # Delegating agents must list the Agent tool in their frontmatter
 for agent_name in interviewer pm pm-reviewer; do
-  if awk '/^---$/ { delimiter_count++; next } delimiter_count == 1 && /^tools:/' \
-      "$agents_dir/$agent_name.md" 2>/dev/null | grep -qw "Agent"; then
+  agent_file="$agents_dir/$agent_name.md"
+  if [ ! -f "$agent_file" ]; then
+    echo "⚠️  $agent_name: agent file not found at $agent_file"
+  elif awk '/^---$/ { delimiter_count++; next } delimiter_count == 1 && /^tools:/' \
+      "$agent_file" | grep -qw "Agent"; then
     echo "✅ $agent_name can spawn agents"
   else
     echo "❌ $agent_name cannot spawn agents (run /karimo:update)"
